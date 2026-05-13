@@ -32,7 +32,10 @@ else:
         if kto:
             data["zajete"] = True
             data["kto"] = kto
-            data["czas"] = datetime.now().strftime("%H:%M")
+import datetime as dt
+# ... wewnątrz logiki zajmowania miejsca:
+polski_czas = dt.datetime.now() + dt.timedelta(hours=2)
+data["czas"] = polski_czas.strftime("%H:%M")
             st.rerun()
         else:
             st.warning("Wpisz imię przed zajęciem!")
