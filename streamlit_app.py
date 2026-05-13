@@ -3,33 +3,42 @@ from datetime import datetime
 
 st.set_page_config(page_title="Parking", page_icon="🅿️")
 
+# --- FUNKCJA WSPÓLNEJ PAMIĘCI ---
+@st.cache_resource
+def get_parking_data():
+    # To stworzy jeden słownik dostępny dla KAŻDEGO użytkownika
+    return {"zajete": False, "kto": "", "czas": ""}
+
+data = get_parking_data()
+
 st.title("🅿️ Parking Monitoring")
 
-# Używamy prostego mechanizmu 'cache', aby stan był wspólny dla użytkowników (uproszczenie)
-if 'parking_status' not in st.session_state:
-    st.session_state.parking_status = {"zajete": False, "kto": "", "czas": ""}
-
 # Nagłówek wizualny
-if st.session_state.parking_status["zajete"]:
-    st.error(f"### ZAJĘTE 🔴")
-    st.write(f"Zajął: **{st.session_state.parking_status['kto']}**")
-    st.write(f"Godzina: {st.session_state.parking_status['czas']}")
+if data["zajete"]:
+    st.error(f"### STATUS: ZAJĘTE 🔴")
+    st.subheader(f"Zajął: {data['kto']}")
+    st.write(f"Godzina: {data['czas']}")
     
     if st.button('ZWOLNIJ MIEJSCE', use_container_width=True):
-        st.session_state.parking_status["zajete"] = False
+        data["zajete"] = False
+        data["kto"] = ""
+        data["czas"] = ""
         st.rerun()
 else:
-    st.success("### WOLNE 🟢")
-    kto = st.text_input("Kto zajmuje?", placeholder="np. Tomek")
+    st.success("### STATUS: WOLNE 🟢")
+    kto = st.text_input("Twoje imię:", placeholder="np. Tomek")
     
     if st.button('ZAJMIJ MIEJSCE', use_container_width=True):
         if kto:
-            st.session_state.parking_status["zajete"] = True
-            st.session_state.parking_status["kto"] = kto
-            st.session_state.parking_status["czas"] = datetime.now().strftime("%H:%M")
+            data["zajete"] = True
+            data["kto"] = kto
+            data["czas"] = datetime.now().strftime("%H:%M")
             st.rerun()
         else:
-            st.warning("Wpisz chociaż imię lub inicjał!")
+            st.warning("Wpisz imię przed zajęciem!")
 
 st.divider()
-st.caption("Aplikacja dla 5 osób. Odśwież stronę, aby zobaczyć aktualny status.")
+if st.button("🔄 Odśwież status"):
+    st.rerun()
+
+st.caption("Kliknij 'Odśwież', aby sprawdzić czy ktoś inny nie zajął miejsca w międzyczasie.")
