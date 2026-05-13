@@ -1,41 +1,52 @@
 import streamlit as st
 import datetime as dt
 
-st.set_page_config(page_title="Parking", page_icon="🅿️")
+# Konfiguracja wyglądu
+st.set_page_config(page_title="Parking", page_icon="🅿️", layout="centered")
 
+# Wspólna pamięć dla wszystkich użytkowników
 @st.cache_resource
 def get_parking_data():
     return {"zajete": False, "kto": "", "czas": ""}
 
 data = get_parking_data()
 
-st.title("🅿️ Parking Monitoring")
+st.title("🅿️ Nasz Parking")
 
+# Wyświetlanie statusu
 if data["zajete"]:
-    st.error(f"### STATUS: ZAJĘTE 🔴")
-    st.subheader(f"Zajął: {data['kto']}")
-    st.write(f"Godzina: {data['czas']}")
+    st.error("### STATUS: ZAJĘTE 🔴")
+    st.markdown(f"**Kto:** {data['kto']}")
+    st.markdown(f"**Od godziny:** {data['czas']}")
     
-    if st.button('ZWOLNIJ MIEJSCE', use_container_width=True):
+    st.write("") # Odstęp
+    if st.button('🔓 ZWOLNIJ MIEJSCE', use_container_width=True):
         data["zajete"] = False
         data["kto"] = ""
         data["czas"] = ""
         st.rerun()
 else:
     st.success("### STATUS: WOLNE 🟢")
-    kto = st.text_input("Twoje imię:", placeholder="np. Tomek")
+    st.write("Miejsce czeka na Ciebie!")
     
-    if st.button('ZAJMIJ MIEJSCE', use_container_width=True):
+    st.write("") # Odstęp
+    kto = st.text_input("Twoje imię:", placeholder="Wpisz imię...")
+    
+    if st.button('🚗 ZAJMIJ MIEJSCE', use_container_width=True):
         if kto:
-            # Poprawka strefy czasowej (UTC+2 dla Polski w czasie letnim)
-            teraz_polska = dt.datetime.now() + dt.timedelta(hours=2)
+            # Czas w Polsce (UTC+2 w maju)
+            teraz = dt.datetime.now() + dt.timedelta(hours=2)
             data["zajete"] = True
             data["kto"] = kto
-            data["czas"] = teraz_polska.strftime("%H:%M")
+            data["czas"] = teraz.strftime("%H:%M")
             st.rerun()
         else:
-            st.warning("Wpisz imię!")
+            st.warning("Musisz podać imię, żeby zająć miejsce!")
 
 st.divider()
-if st.button("🔄 Odśwież status"):
+
+# Przycisk do ręcznego sprawdzenia statusu
+if st.button("🔄 Sprawdź czy wolne (Odśwież)", use_container_width=True):
     st.rerun()
+
+st.caption("Wskazówka: Dodaj tę stronę do ekranu głównego telefonu, aby używać jej jak aplikacji.")
